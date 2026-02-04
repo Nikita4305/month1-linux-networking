@@ -25,62 +25,50 @@ ps aux | head
 
 ---
 
-## Observations
+## System Observations & Security Relevance
 
-### Disk and Memory
-- The main filesystem is mounted on `/`
-- tmpfs filesystems use RAM and are volatile
-- Disk usage is healthy; no immediate risk of log exhaustion
-- Swap is enabled, indicating memory pressure handling
+> ### Disk and Memory
+> - The main filesystem is mounted on `/`
+> - `tmpfs` filesystems use RAM and are volatile
+> - Disk usage is healthy; no immediate risk of log exhaustion
+> - Swap is enabled, indicating memory pressure handling
+>
+> **Security relevance**
+> - Disk exhaustion can prevent logging and hide attacker activity
+> - Memory or swap abuse may indicate malware or runaway processes
+> - Volatile filesystems cannot be relied on for persistence
 
-### User and Privileges
-- Current user is non-root
-- User belongs to privileged groups such as `sudo`, `adm`, and `wireshark`
-- Group membership significantly expands system privileges
+---
 
-### Filesystem Structure
-- Core system directories are owned by root
-- Write permissions are restricted on sensitive paths
-- Symbolic links are used for `/bin`, `/lib`, and `/sbin`
+> ### User and Privileges
+> - Current user is non-root
+> - User belongs to privileged groups such as `sudo`, `adm`, and `wireshark`
+> - Group membership significantly expands system access
+>
+> **Security relevance**
+> - Group membership is a common privilege escalation vector
+> - Privileged users require stricter monitoring
+> - Least-privilege enforcement reduces attack impact
 
-### Logs and Processes
-- Logs are centralized under `/var/log`
-- Multiple services maintain independent logs
-- Many background processes run as root
-## Security Relevance
-### Disk and Memory Security
+---
 
--Disk exhaustion can prevent logging and hide attacker activity
+> ### Filesystem Structure
+> - Core system directories (`/`, `/etc`, `/var`, `/home`) are owned by `root`
+> - Write permissions are restricted on sensitive paths
+> - Symbolic links are used for `/bin`, `/lib`, and `/sbin`
+>
+> **Security relevance**
+> - Writable system directories strongly indicate compromise
+> - Permission misconfigurations can lead to full system takeover
 
--Memory and swap usage can indicate malware or runaway processes
+---
 
--tmpfs being volatile means attackers cannot rely on it for persistence
+> ### Logs and Processes
+> - Logs are centralized under `/var/log`
+> - Multiple services maintain independent logs
+> - Many background processes run as `root`
+>
+> **Security relevance**
+> - Logs are the primary source for incident investigation
+> - Unknown root-owned processes require immediate analysis
 
-### Privilege and Access Control
-
--Group membership is a common privilege escalation vector
-
--Users in sudo or adm groups require stricter monitoring
-
--Least privilege principles are critical to reduce attack impact
-
-### System Exposure
--Kernel version determines vulnerability exposure
-
--Publicly visible system details aid attacker reconnaissance
-
-### Filesystem Integrity
-
--Writable files in /etc or /var are strong indicators of compromise
-
--Misconfigured permissions can lead to full system takeover
-
--Symbolic links can be abused if improperly secured
-
-### Logging and Detection
-
--/var/log is the primary location for incident investigation
-
--Authentication, service, and application logs reveal attacker behavior
-
--Unknown or unexpected root-owned processes require immediate analysis
